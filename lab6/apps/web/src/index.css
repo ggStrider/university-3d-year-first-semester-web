@@ -1,0 +1,289 @@
+:root {
+  --ink: #1e242c;
+  --paper: #f5f4f1;
+  --muted: #6e7681;
+  --accent: #e2571f;
+  --line: #dddbd5;
+
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.page__header h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.page__subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.placeholder {
+  margin-top: 2.5rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.placeholder h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.placeholder p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.event-list {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.page__header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.filters {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.chips,
+.filters__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.filters label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.chips button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.card a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.card p {
+  margin: 0.25rem 0 0;
+}
+
+.favorite {
+  text-align: right;
+}
+
+.favorite button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.favorite span {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.more {
+  margin-top: 1rem;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 2rem;
+  color: inherit;
+}
+
+.event {
+  margin-top: 1rem;
+}
+
+.event h2 {
+  margin: 0;
+}
+
+.skeleton {
+  flex-direction: column;
+}
+
+.skeleton span {
+  height: 1rem;
+  width: 40%;
+  border-radius: 0.25rem;
+  background: var(--line);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.skeleton span:last-child {
+  width: 70%;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.state {
+  margin-top: 2.5rem;
+  padding: 2rem;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: 0.5rem;
+}
+
+.state--error {
+  border-color: var(--accent);
+}
+
+.status {
+  margin: 2.5rem 0 0;
+  color: var(--muted);
+}
+
+[role="alert"] {
+  color: var(--accent);
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.user-menu a,
+.page__header > a {
+  color: inherit;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.auth-form h2 {
+  margin: 0;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.auth-form small {
+  color: var(--muted);
+}
+
+.auth-form__switch {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.profile {
+  margin-top: 2.5rem;
+}
+
+.profile h2 {
+  margin: 0;
+}
+
+.profile__actions {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+
+.section-title {
+  margin: 2rem 0 0;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.google-button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}

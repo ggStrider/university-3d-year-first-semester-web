@@ -1,0 +1,56 @@
+import { randomUUID } from "node:crypto";
+import { Module } from "@nestjs/common";
+import { APP_FILTER } from "@nestjs/core";
+import { LoggerModule } from "nestjs-pino";
+import { env } from "./config/env";
+import { ProblemFilter } from "./common/problem/problem.filter";
+import { CatalogModule } from "./catalog/catalog.module";
+import { HealthModule } from "./health/health.module";
+import { PrismaModule } from "./prisma/prisma.module";
+
+/**
+ * Кореневий модуль: збирає модулі функціональності й наскрізні провайдери
+ * (логер, фільтр помилок).
+ */
+@Module({
+  imports: [
+    LoggerModule.forRoot({
+      pinoHttp: {
+        level: env.LOG_LEVEL,
+
+        // Наскрізний ідентифікатор запиту. Якщо клієнт або проксі перед нами
+        // вже прислали свій — беремо його, і трасування не рветься на межі
+        // сервісів. Повертаємо клієнту назад: користувач зі скріншотом
+        // помилки приносить ключ до точного місця в логах.
+        genReqId: (req, res) => {
+          const incoming = req.headers["x-request-id"];
+          const id = typeof incoming === "string" && incoming ? incoming : randomUUID();
+          res.setHeader("x-request-id", id);
+
+          return id;
+        },
+
+        // Лог живе довше за інцидент, тому секрети в нього не потрапляють НІКОЛИ.
+        // У тижні 8 сюди додадуться платіжні дані.
+        redact: ["req.headers.authorization", "req.headers.cookie", "res.headers['set-cookie']"],
+
+        // pino-pretty — інструмент розробника. У продакшні в stdout має йти
+        // JSON: його читає збирач логів, а не людина.
+        transport:
+          env.NODE_ENV === "development"
+            ? { target: "pino-pretty", options: { singleLine: true } }
+            : undefined,
+      },
+    }),
+    PrismaModule,
+    CatalogModule,
+    HealthModule,
+  ],
+  providers: [
+    // APP_FILTER, а не app.useGlobalFilters(new ...): фільтру потрібен логер,
+    // а об'єкт, створений через new, лежить поза DI, і впровадити в нього
+    // нічого не можна.
+    { provide: APP_FILTER, useClass: ProblemFilter },
+  ],
+})
+export class AppModule {}

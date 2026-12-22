@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"module":"nodenext","target":"es2022","skipLibCheck":true,"noEmit":true,"jsx":"react-jsx","lib":["es2022","dom","dom.iterable"],"allowImportingTsExtensions":true},"include":["src","test","web"]}

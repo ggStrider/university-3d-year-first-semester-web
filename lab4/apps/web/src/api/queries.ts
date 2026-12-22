@@ -1,0 +1,61 @@
+import type { Event, EventPage } from "@eventhub/contracts";
+import { api } from "./client";
+
+export interface CatalogFilters {
+  city?: string | undefined;
+  from?: string | undefined;
+  q?: string | undefined;
+}
+
+// 10 подій у сидах = дві сторінки, гортання видно
+export const PAGE_SIZE = 6;
+
+export async function fetchEvents(
+  filters: CatalogFilters,
+  cursor?: string | undefined,
+): Promise<EventPage> {
+  const { data, error } = await api.GET("/events", {
+    params: {
+      query: {
+        ...(filters.city ? { city: filters.city } : {}),
+        ...(filters.from ? { from: filters.from } : {}),
+        ...(filters.q ? { q: filters.q } : {}),
+        ...(cursor ? { cursor } : {}),
+        limit: PAGE_SIZE,
+      },
+    },
+  });
+
+  // openapi-fetch повертає помилку значенням, а Query бачить лише викинуту
+  if (error) throw error;
+
+  return data;
+}
+
+export async function fetchEvent(eventId: string): Promise<Event> {
+  const { data, error } = await api.GET("/events/{eventId}", {
+    params: { path: { eventId } },
+  });
+
+  if (error) throw error;
+
+  return data;
+}
+
+export async function fetchFavorites(): Promise<string[]> {
+  const { data, error } = await api.GET("/favorites");
+
+  if (error) throw error;
+
+  return data.eventIds;
+}
+
+export async function saveFavorite(eventId: string, isFavorite: boolean): Promise<void> {
+  const options = { params: { path: { eventId } } };
+
+  const { error } = isFavorite
+    ? await api.PUT("/favorites/{eventId}", options)
+    : await api.DELETE("/favorites/{eventId}", options);
+
+  if (error) throw error;
+}

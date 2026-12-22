@@ -1,0 +1,26 @@
+body {
+  font: 16px system-ui;
+  max-width: 40rem;
+  margin: auto;
+  padding: 1rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.5rem;
+  margin: 0.25rem 0;
+  max-width: 100%;
+}
+li {
+  margin: 0.75rem 0;
+}
+:focus-visible {
+  outline: 3px solid #2563eb;
+}
+button:hover {
+  filter: brightness(0.95);
+}
+button:active {
+  transform: translateY(1px);
+}

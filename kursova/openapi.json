@@ -1,0 +1,2834 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Консультації",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/register": {
+   "post": {
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "email-taken": {
+          "value": {
+           "type": "/problems/email-taken",
+           "title": "email-taken",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Register"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/login": {
+   "post": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Token"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-credentials": {
+          "value": {
+           "type": "/problems/bad-credentials",
+           "title": "bad-credentials",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Login"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/slots": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Slot"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "online",
+        "offline"
+       ]
+      }
+     },
+     {
+      "name": "teacherId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "departmentId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "disciplineId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    ]
+   }
+  },
+  "/api/bookings": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Booking"
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "post": {
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Booking"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "slot-taken": {
+          "value": {
+           "type": "/problems/slot-taken",
+           "title": "slot-taken",
+           "status": 409
+          }
+         },
+         "time-conflict": {
+          "value": {
+           "type": "/problems/time-conflict",
+           "title": "time-conflict",
+           "status": 409
+          }
+         },
+         "key-reused": {
+          "value": {
+           "type": "/problems/key-reused",
+           "title": "key-reused",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "idempotency-key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewBooking"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/bookings/{id}": {
+   "delete": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/teacher/slots": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/TeacherSlot"
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "post": {
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewSlot"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/teacher/slots/{id}": {
+   "delete": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "put": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewSlot"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/teacher/bookings/{id}": {
+   "patch": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Attend"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/departments": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Named"
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/admin/departments": {
+   "post": {
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Named"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Name"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/departments/{id}": {
+   "delete": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/disciplines": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Named"
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/admin/disciplines": {
+   "post": {
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Named"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Name"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/disciplines/{id}": {
+   "delete": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/admin/users": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/User"
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/admin/users/{id}/teacher": {
+   "put": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MakeTeacher"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/teachers": {
+   "get": {
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Named"
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/admin/teachers/{id}/disciplines/{disciplineId}": {
+   "put": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "disciplineId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   },
+   "delete": {
+    "responses": {
+     "204": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 400
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "not-found": {
+          "value": {
+           "type": "/problems/not-found",
+           "title": "not-found",
+           "status": 404
+          }
+         }
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "conflict": {
+          "value": {
+           "type": "/problems/conflict",
+           "title": "conflict",
+           "status": 409
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "bad-request": {
+          "value": {
+           "type": "/problems/bad-request",
+           "title": "bad-request",
+           "status": 401
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "forbidden": {
+          "value": {
+           "type": "/problems/forbidden",
+           "title": "forbidden",
+           "status": 403
+          }
+         }
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Помилка",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        },
+        "examples": {
+         "internal": {
+          "value": {
+           "type": "/problems/internal",
+           "title": "internal",
+           "status": 500
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "disciplineId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Problem": {
+    "type": "object",
+    "required": [
+     "type",
+     "title",
+     "status"
+    ],
+    "properties": {
+     "type": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": "integer"
+     }
+    }
+   },
+   "Slot": {
+    "type": "object",
+    "required": [
+     "id",
+     "starts_at",
+     "ends_at",
+     "format",
+     "teacher"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "starts_at": {
+      "type": "string"
+     },
+     "ends_at": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "online",
+       "offline"
+      ]
+     },
+     "teacher": {
+      "type": "string"
+     }
+    }
+   },
+   "Booking": {
+    "type": "object",
+    "required": [
+     "id",
+     "slot_id",
+     "student_id",
+     "topic",
+     "status",
+     "idempotency_key",
+     "attended"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "slot_id": {
+      "type": "integer"
+     },
+     "student_id": {
+      "type": "integer"
+     },
+     "topic": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     },
+     "attended": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     }
+    }
+   },
+   "TeacherSlot": {
+    "type": "object",
+    "required": [
+     "id",
+     "starts_at",
+     "ends_at",
+     "format",
+     "booking_id",
+     "topic",
+     "attended",
+     "student"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "starts_at": {
+      "type": "string"
+     },
+     "ends_at": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "online",
+       "offline"
+      ]
+     },
+     "booking_id": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "topic": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "attended": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     },
+     "student": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "Named": {
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     }
+    }
+   },
+   "Id": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    }
+   },
+   "Token": {
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "properties": {
+     "token": {
+      "type": "string"
+     }
+    }
+   },
+   "Health": {
+    "type": "object",
+    "required": [
+     "ok"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Register": {
+    "type": "object",
+    "required": [
+     "email",
+     "password",
+     "fullName"
+    ],
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string"
+     },
+     "fullName": {
+      "type": "string"
+     }
+    }
+   },
+   "Login": {
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "properties": {
+     "email": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string"
+     }
+    }
+   },
+   "NewBooking": {
+    "type": "object",
+    "required": [
+     "slotId",
+     "topic"
+    ],
+    "properties": {
+     "slotId": {
+      "type": "integer"
+     },
+     "topic": {
+      "type": "string"
+     }
+    }
+   },
+   "NewSlot": {
+    "type": "object",
+    "required": [
+     "startsAt",
+     "endsAt",
+     "format"
+    ],
+    "properties": {
+     "startsAt": {
+      "type": "string"
+     },
+     "endsAt": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "online",
+       "offline"
+      ]
+     }
+    }
+   },
+   "Attend": {
+    "type": "object",
+    "required": [
+     "attended"
+    ],
+    "properties": {
+     "attended": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Name": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    }
+   },
+   "User": {
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "full_name",
+     "role"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "email": {
+      "type": "string"
+     },
+     "full_name": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     }
+    }
+   },
+   "MakeTeacher": {
+    "type": "object",
+    "required": [
+     "departmentId"
+    ],
+    "properties": {
+     "departmentId": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
+}

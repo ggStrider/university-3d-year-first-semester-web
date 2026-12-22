@@ -1,0 +1,943 @@
+openapi: 3.1.0
+
+info:
+  title: EventHub API
+  version: 0.1.0
+  description: Портал продажу квитків на події
+
+servers:
+  - url: http://localhost:4010
+    description: Мок-сервер Prism
+  - url: http://localhost:3000
+    description: Локальний api-gateway
+
+paths:
+  /events:
+    get:
+      operationId: listEvents
+      summary: Список подій із курсорною пагінацією
+      tags: [catalog]
+      parameters:
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+            examples: [Вінниця]
+        - name: category
+          in: query
+          required: false
+          description: Показати події лише цієї категорії
+          schema: { $ref: "#/components/schemas/EventCategory" }
+        - name: from
+          in: query
+          required: false
+          description: Показати події, що починаються не раніше цієї дати
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          required: false
+          description: Показати події, що починаються не пізніше цієї дати
+          schema: { type: string, format: date }
+        - name: q
+          in: query
+          required: false
+          description: Пошук за частиною назви без урахування регістру
+          schema: { type: string, maxLength: 100 }
+        - name: cursor
+          in: query
+          required: false
+          description: Непрозорий курсор із попередньої відповіді
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: Сторінка подій
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+              examples:
+                filled:
+                  summary: Сторінка з подіями
+                  value:
+                    items:
+                      - id: 018f2c1e-4a7b-7c3d-9e1f-2a5b6c7d8e9f
+                        title: Симфонічний вечір
+                        category: concert
+                        startsAt: "2026-10-12T19:00:00Z"
+                        endsAt: "2026-10-12T21:30:00Z"
+                        venue:
+                          id: 018f2c1e-0000-7c3d-9e1f-2a5b6c7d8e00
+                          name: Філармонія
+                          city: Вінниця
+                        minPrice: { amount: 25000, currency: UAH }
+                        availableSeats: 143
+                      - id: 018f2c1e-4a7b-7c3d-9e1f-2a5b6c7d8ea0
+                        title: Джазовий квартет
+                        category: concert
+                        startsAt: "2026-10-19T20:00:00Z"
+                        venue:
+                          id: 018f2c1e-0000-7c3d-9e1f-2a5b6c7d8e01
+                          name: Клуб «Підвал»
+                          city: Вінниця
+                        minPrice: { amount: 18000, currency: UAH }
+                        availableSeats: 12
+                    nextCursor: "MjAyNi0xMC0xOVQyMDowMDowMFo"
+                empty:
+                  summary: Порожній каталог
+                  value:
+                    items: []
+                    nextCursor: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /events/{eventId}:
+    get:
+      operationId: getEvent
+      summary: Одна подія
+      tags: [catalog]
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Подія
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+              examples:
+                default:
+                  value:
+                    id: 018f2c1e-4a7b-7c3d-9e1f-2a5b6c7d8e9f
+                    title: Симфонічний вечір
+                    description: Програма з творів Лисенка та Дворжака
+                    category: concert
+                    startsAt: "2026-10-12T19:00:00Z"
+                    endsAt: "2026-10-12T21:30:00Z"
+                    venue:
+                      id: 018f2c1e-0000-7c3d-9e1f-2a5b6c7d8e00
+                      name: Філармонія
+                      city: Вінниця
+                    minPrice: { amount: 25000, currency: UAH }
+                    availableSeats: 143
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /events/{eventId}/seats:
+    get:
+      operationId: listSeats
+      summary: Карта місць події
+      tags: [catalog]
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Місця події
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SeatMap" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /favorites:
+    get:
+      operationId: listFavorites
+      summary: Ідентифікатори обраних подій
+      tags: [favorites]
+      responses:
+        "200":
+          description: Обране
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Favorites" }
+
+  /favorites/{eventId}:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: addFavorite
+      summary: Додати подію в обране
+      tags: [favorites]
+      responses:
+        "204": { description: Додано }
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: removeFavorite
+      summary: Прибрати подію з обраного
+      tags: [favorites]
+      responses:
+        "204": { description: Прибрано }
+
+  /auth/register:
+    post:
+      operationId: register
+      summary: Реєстрація
+      description: >
+        Створює користувача й одразу видає пару токенів. Access - у тілі,
+        refresh - лише в httpOnly-cookie.
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          $ref: "#/components/responses/Authenticated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/EmailTaken"
+
+  /auth/login:
+    post:
+      operationId: login
+      summary: Вхід
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          $ref: "#/components/responses/Authenticated"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          # Однакова відповідь і на "немає такої пошти", і на "невірний пароль"
+          $ref: "#/components/responses/InvalidCredentials"
+
+  /auth/refresh:
+    post:
+      operationId: refresh
+      summary: Обмін refresh-cookie на нову пару токенів
+      description: >
+        Кожен refresh-токен дійсний рівно один раз. Повторне пред'явлення
+        використаного токена відкликає весь ланцюжок.
+      tags: [auth]
+      security:
+        - refreshCookie: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Authenticated"
+        "401":
+          $ref: "#/components/responses/InvalidRefreshToken"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Вихід із поточного пристрою
+      description: Відкликає ланцюжок токенів цього входу й прибирає cookie. Завжди 204.
+      tags: [auth]
+      security:
+        - refreshCookie: []
+      responses:
+        "204": { description: Вийшли }
+
+  /auth/logout-all:
+    post:
+      operationId: logoutAll
+      summary: Вихід з усіх пристроїв
+      description: >
+        Відкликає всі ланцюжки токенів користувача. Access-токени, що вже
+        видані, діють до кінця свого терміну (до 15 хвилин).
+      tags: [auth]
+      security:
+        - bearerAuth: []
+      responses:
+        "204": { description: Усі сесії відкликано }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      summary: Поточний користувач
+      tags: [auth]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Користувач
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+  /orders:
+    get:
+      operationId: listOrders
+      summary: Замовлення поточного користувача
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Лише власні замовлення
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    post:
+      operationId: createOrder
+      summary: Створити замовлення й зарезервувати місця
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, minLength: 8, maxLength: 200 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateOrderRequest" }
+      responses:
+        "200":
+          description: Повтор із тим самим Idempotency-Key - наявне замовлення
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "201":
+          description: Замовлення створено, місця зарезервовано
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Місця вже зайняті або перевищено ліміт квитків на подію
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: Ключ ідемпотентності вже використано з іншим запитом
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      summary: Одне замовлення
+      description: >
+        Чуже замовлення - 404, а не 403: інакше за кодом відповіді можна
+        перебирати ідентифікатори й дізнаватись, які замовлення існують.
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Замовлення
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /orders/{orderId}/cancel:
+    post:
+      operationId: cancelOrder
+      summary: Скасувати своє замовлення
+      tags: [orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Замовлення скасовано, місця знову у продажу
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Замовлення вже не PENDING (/errors/order-state)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /organizer/events:
+    get:
+      operationId: listOwnEvents
+      summary: Свої події (адміністратор бачить усі)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Event" } }
+        "401":
+          description: Немає або недійсний токен
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Роль не дозволяє
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+    post:
+      operationId: createEvent
+      summary: Створити подію
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateEventRequest" }
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400":
+          description: Некоректне тіло
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "401":
+          description: Немає або недійсний токен
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Роль не дозволяє
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: Майданчика не існує
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /organizer/events/{eventId}:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getOwnEvent
+      summary: Своя подія
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "401":
+          description: Немає або недійсний токен
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Роль не дозволяє
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: Немає або чужа
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+    patch:
+      operationId: updateEvent
+      summary: Змінити свою подію
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateEventRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400":
+          description: Некоректне тіло
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "401":
+          description: Немає або недійсний токен
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Роль не дозволяє
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: Немає або чужа
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: Майданчика не існує
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /admin/users/{userId}/role:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: changeRole
+      summary: Змінити роль користувача
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChangeRoleRequest" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401":
+          description: Немає або недійсний токен
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          description: Роль не дозволяє
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404":
+          description: Користувача немає
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409":
+          description: Власну роль змінити не можна
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /auth/providers:
+    get:
+      operationId: getProviders
+      summary: Прив'язані способи входу
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LinkedProviders" }
+        "401":
+          description: Немає або недійсний токен
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /auth/google:
+    get:
+      operationId: googleStart
+      summary: Перехід на сторінку згоди Google
+      responses:
+        "302": { description: На Google або на /login з oauthError }
+
+  /auth/google/callback:
+    get:
+      operationId: googleCallback
+      summary: Повернення з Google
+      parameters:
+        - { name: code, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - { name: error, in: query, schema: { type: string } }
+      responses:
+        "302": { description: На /me або на /login з oauthError }
+
+  /auth/google/link:
+    post:
+      operationId: googleLink
+      summary: Почати прив'язування Google
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, required: [url], properties: { url: { type: string } } }
+        "401":
+          description: Немає або недійсний токен
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "503":
+          description: Google не налаштовано
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+
+  schemas:
+    Favorites:
+      type: object
+      required: [eventIds]
+      properties:
+        eventIds:
+          type: array
+          items: { type: string, format: uuid }
+
+    EventCategory:
+      type: string
+      enum: [concert, theatre, sport, conference, festival]
+
+    Event:
+      type: object
+      required: [id, title, category, startsAt, venue, minPrice, availableSeats]
+      properties:
+        id:          { type: string, format: uuid }
+        title:       { type: string }
+        description: { type: string }
+        category:    { $ref: "#/components/schemas/EventCategory" }
+        startsAt:    { type: string, format: date-time }
+        endsAt:      { type: string, format: date-time }
+        venue:       { $ref: "#/components/schemas/VenueSummary" }
+        minPrice:    { $ref: "#/components/schemas/Money" }
+        availableSeats: { type: integer, minimum: 0 }
+
+    VenueSummary:
+      type: object
+      required: [id, name, city]
+      properties:
+        id:   { type: string, format: uuid }
+        name: { type: string }
+        city: { type: string }
+
+    Money:
+      type: object
+      required: [amount, currency]
+      description: Сума в мінімальних одиницях валюти (копійках)
+      properties:
+        amount:   { type: integer }
+        currency: { type: string, enum: [UAH] }
+
+    EventPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Event" }
+        nextCursor:
+          type: [string, "null"]
+          description: Курсор наступної сторінки; null — сторінок більше немає
+
+    Role:
+      type: string
+      enum: [USER, ORGANIZER, ADMIN]
+
+    User:
+      type: object
+      required: [id, email, role, createdAt]
+      properties:
+        id:        { type: string, format: uuid }
+        email:     { type: string, format: email }
+        role:      { $ref: "#/components/schemas/Role" }
+        createdAt: { type: string, format: date-time }
+
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:    { type: string, format: email, maxLength: 254 }
+        # maxLength: Argon2 повільний навмисно, довгий пароль = навантаження
+        password: { type: string, minLength: 10, maxLength: 128 }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:    { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 128 }
+
+    AuthResponse:
+      type: object
+      required: [accessToken, user]
+      description: Refresh-токена тут немає навмисно, він лише в cookie
+      properties:
+        accessToken: { type: string }
+        user:        { $ref: "#/components/schemas/User" }
+
+    CreateEventRequest:
+      type: object
+      required: [title, category, startsAt, venueId, minPriceCents, availableSeats]
+      properties:
+        title:          { type: string, minLength: 3, maxLength: 200 }
+        description:    { type: [string, "null"], maxLength: 2000 }
+        category:       { $ref: "#/components/schemas/EventCategory" }
+        startsAt:       { type: string, format: date-time }
+        endsAt:         { type: [string, "null"], format: date-time }
+        venueId:        { type: string, format: uuid }
+        minPriceCents:  { type: integer, minimum: 0 }
+        availableSeats: { type: integer, minimum: 0 }
+
+    UpdateEventRequest:
+      type: object
+      minProperties: 1
+      properties:
+        title:          { type: string, minLength: 3, maxLength: 200 }
+        description:    { type: [string, "null"], maxLength: 2000 }
+        category:       { $ref: "#/components/schemas/EventCategory" }
+        startsAt:       { type: string, format: date-time }
+        endsAt:         { type: [string, "null"], format: date-time }
+        venueId:        { type: string, format: uuid }
+        minPriceCents:  { type: integer, minimum: 0 }
+        availableSeats: { type: integer, minimum: 0 }
+
+    ChangeRoleRequest:
+      type: object
+      required: [role]
+      properties:
+        role: { $ref: "#/components/schemas/Role" }
+
+    LinkedProviders:
+      type: object
+      required: [password, google]
+      properties:
+        password: { type: boolean }
+        google:   { type: boolean }
+
+    Seat:
+      type: object
+      required: [id, rowLabel, number, price, available]
+      properties:
+        id:       { type: string, format: uuid }
+        rowLabel: { type: string }
+        number:   { type: integer, minimum: 1 }
+        price:    { $ref: "#/components/schemas/Money" }
+        available:
+          type: boolean
+          description: Чи можна зараз замовити. Внутрішні стани (FREE, HELD, SOLD) назовні не віддаємо
+
+    SeatMap:
+      type: object
+      required: [eventId, seats]
+      properties:
+        eventId: { type: string, format: uuid }
+        seats:
+          type: array
+          items: { $ref: "#/components/schemas/Seat" }
+
+    OrderStatus:
+      type: string
+      enum: [PENDING, PAID, CANCELLED, EXPIRED, REFUNDED]
+
+    OrderItem:
+      type: object
+      required: [seatId, rowLabel, number, price]
+      properties:
+        seatId:   { type: string, format: uuid }
+        rowLabel: { type: string }
+        number:   { type: integer }
+        price:    { $ref: "#/components/schemas/Money" }
+
+    Order:
+      type: object
+      required: [id, eventId, status, total, holdExpiresAt, createdAt, items]
+      properties:
+        id:         { type: string, format: uuid }
+        eventId:    { type: string, format: uuid }
+        eventTitle: { type: string }
+        status:     { $ref: "#/components/schemas/OrderStatus" }
+        total:      { $ref: "#/components/schemas/Money" }
+        holdExpiresAt:
+          type: string
+          format: date-time
+          description: Момент, до якого місця зарезервовані
+        createdAt: { type: string, format: date-time }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OrderItem" }
+
+    CreateOrderRequest:
+      type: object
+      required: [eventId, seatIds]
+      properties:
+        eventId: { type: string, format: uuid }
+        seatIds:
+          type: array
+          minItems: 1
+          maxItems: 10
+          uniqueItems: true
+          items: { type: string, format: uuid }
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [type, title, status]
+      properties:
+        seatIds:
+          type: array
+          description: Лише для /errors/seats-unavailable
+          items: { type: string, format: uuid }
+        currentStatus:
+          type: string
+          description: Лише для /errors/order-state
+        type:     { type: string }
+        title:    { type: string }
+        status:   { type: integer }
+        detail:   { type: string }
+        instance: { type: string }
+        errors:
+          type: array
+          description: Перелік конкретних помилок валідації (лише для 400)
+          items:
+            type: object
+            required: [field, code, message]
+            properties:
+              field:   { type: string }
+              code:    { type: string }
+              message: { type: string }
+
+  responses:
+    Authenticated:
+      description: >
+        Пара токенів. Access - у тілі, refresh - у cookie refreshToken
+        (HttpOnly, SameSite=Strict, Path=/auth).
+      headers:
+        Set-Cookie:
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/AuthResponse" }
+
+    InvalidCredentials:
+      description: Невірна пошта або пароль (без уточнень, що саме)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          examples:
+            invalidCredentials:
+              value:
+                type: /errors/invalid-credentials
+                title: Невірна пошта або пароль
+                status: 401
+
+    InvalidRefreshToken:
+      description: Refresh-токен відсутній, протермінований, відкликаний або вже використаний
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          examples:
+            invalidRefresh:
+              value:
+                type: /errors/invalid-refresh-token
+                title: Сесія завершена, увійдіть знову
+                status: 401
+
+    Unauthenticated:
+      description: Немає токена або він недійсний (протермінований, підроблений - не уточнюємо)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          examples:
+            unauthenticated:
+              value:
+                type: /errors/unauthenticated
+                title: Потрібна автентифікація
+                status: 401
+
+    EmailTaken:
+      description: Користувач із такою поштою вже є
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          examples:
+            emailTaken:
+              value:
+                type: /errors/email-taken
+                title: Ця пошта вже зареєстрована
+                status: 409
+
+    BadRequest:
+      description: Некоректні параметри запиту
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          examples:
+            invalidLimit:
+              value:
+                type: /errors/invalid-query
+                title: Некоректний параметр запиту
+                status: 400
+                detail: "Параметр limit має бути в межах 1..50"
+
+    NotFound:
+      description: Ресурс не знайдено
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+          examples:
+            eventNotFound:
+              value:
+                type: /errors/not-found
+                title: Подію не знайдено
+                status: 404

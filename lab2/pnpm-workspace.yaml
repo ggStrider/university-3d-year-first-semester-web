@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Невідповідна версія Node - це помилка встановлення, а не побажання
+engineStrict: true
+
+# Рішення про postinstall-скрипти приймаємо свідомо, по кожному пакету
+allowBuilds:
+  esbuild: true          # потрібен Vite для збірки фронтенду
+  "@scarf/scarf": false  # телеметрія, збирати нічого

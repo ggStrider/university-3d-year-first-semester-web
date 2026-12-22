@@ -1,0 +1,190 @@
+generator client {
+  provider        = "prisma-client-js"
+  // без цього include йде окремим SELECT, а не JOIN
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventCategory {
+  concert
+  theatre
+  sport
+  conference
+  festival
+}
+
+enum SeatStatus {
+  FREE
+  HELD
+  SOLD
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum Role {
+  USER
+  ORGANIZER
+  ADMIN
+}
+
+model Venue {
+  id     String  @id @default(uuid(7)) @db.Uuid
+  name   String
+  city   String
+  events Event[]
+
+  @@index([city])
+}
+
+model Event {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  title          String
+  description    String?
+  category       EventCategory
+  startsAt       DateTime      @db.Timestamptz(3)
+  endsAt         DateTime?     @db.Timestamptz(3)
+  minPriceCents  Int
+  currency       String        @default("UAH") @db.Char(3)
+  availableSeats Int           @default(0)
+  venueId        String        @db.Uuid
+  organizerId    String        @db.Uuid
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+
+  venue     Venue  @relation(fields: [venueId], references: [id])
+  // Restrict, а не SetNull: колонка вже обов'язкова, обнулити її нічим
+  organizer User   @relation("OrganizedEvents", fields: [organizerId], references: [id], onDelete: Restrict)
+  seats     Seat[]
+  orders    Order[]
+
+  // порядок полів = orderBy у репозиторії
+  @@index([startsAt, id])
+  @@index([venueId])
+  @@index([organizerId])
+}
+
+model Seat {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  eventId    String     @db.Uuid
+  rowLabel   String
+  number     Int
+  priceCents Int
+  status     SeatStatus @default(FREE)
+  // до якого моменту діє резерв. Порожньо, якщо місце не в статусі HELD
+  holdExpiresAt DateTime? @db.Timestamptz(3)
+
+  event      Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@unique([eventId, rowLabel, number])
+  @@index([eventId, status])
+  // під прибиральника: протерміновані резерви
+  @@index([status, holdExpiresAt])
+}
+
+model Order {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  // null - замовлення з часів до автентифікації, воно нічиє
+  userId         String?     @db.Uuid
+  // лишилось від старих замовлень, нові його не заповнюють
+  customerEmail  String?
+  eventId        String      @db.Uuid
+  status         OrderStatus @default(PENDING)
+  // сума на момент оформлення: ціна місця завтра може стати іншою
+  totalCents     Int
+  currency       String      @default("UAH") @db.Char(3)
+  holdExpiresAt  DateTime    @db.Timestamptz(3)
+  idempotencyKey String?     @unique
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  items OrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status, holdExpiresAt])
+}
+
+// Проміжна таблиця Order <-> Seat.
+// Ціну копіюємо сюди в момент покупки: Seat.priceCents організатор може змінити,
+// і тоді старе замовлення показало б суму, яку покупець ніколи не платив.
+//
+// УВАГА: на seatId є ЧАСТКОВИЙ унікальний індекс OrderItem_seatId_key
+// (WHERE "releasedAt" IS NULL). Prisma таке в схемі не описує, він живе в міграції.
+// Просто @unique тут НЕ МОЖНА: після скасування місце вже ніхто не зміг би купити
+model OrderItem {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  orderId    String    @db.Uuid
+  seatId     String    @db.Uuid
+  priceCents Int
+  currency   String    @default("UAH") @db.Char(3)
+  // коли замовлення віддало місце назад (скасували або минув TTL)
+  releasedAt DateTime? @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  seat  Seat  @relation(fields: [seatId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([seatId])
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  // @unique - обмеження в базі, а не перевірка в коді: з гонкою воно впорається
+  email        String   @unique
+  // самого пароля немає ніде, лише хеш Argon2id. null - вхід тільки через Google
+  passwordHash  String?
+  // чи доведено, що пошта справді належить користувачу. Від цього залежить зв'язування з Google
+  emailVerified Boolean  @default(false)
+  role          Role     @default(USER)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  refreshTokens   RefreshToken[]
+  orders          Order[]
+  oauthAccounts   OAuthAccount[]
+  organizedEvents Event[]        @relation("OrganizedEvents")
+}
+
+// Окрема таблиця, а не googleId у User: новий провайдер не потребує зміни схеми
+model OAuthAccount {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  userId          String   @db.Uuid
+  provider        String
+  // sub провайдера. Пошту в Google можна змінити, sub - ніколи
+  providerSubject String
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerSubject])
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  // ланцюжок оновлень, що почався з одного входу; по ньому відкликаємо все одразу
+  familyId  String    @db.Uuid
+  // у базі лежить хеш: витік бази не дає готових токенів
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  // "вже обміняний": без цього повтор не відрізнити від невідомого токена
+  usedAt    DateTime? @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+}
